@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureDesk — Company Procurement & Guardrail Portal</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="assistant.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">PD</div>
+        <div>
+          <h1>ProcureDesk</h1>
+          <p class="subtitle">Internal Procurement Hub • Open Agentic Web</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="themeToggle" type="button" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
+        <span class="trust-tag">🛡️ Guardrails Active</span>
+        <span class="status-pill"><span class="dot"></span> Agent-Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Buyer Company Portal</span>
+        <h2>Source from verified suppliers without breaking policy.</h2>
+        <p>Every purchase order passes hard JavaScript checks—budget limit, approved vendor list, and human confirmation—before funds are committed.</p>
+      </div>
+      <div class="budget-widget">
+        <div class="budget-top">
+          <span class="kpi-label">Department Budget Remaining</span>
+          <strong id="remainingBudget" class="budget-value">$2,000</strong>
+        </div>
+        <div class="progress-track">
+          <div id="budgetBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="budget-meta">
+          <span>Spent: <strong id="spentBudget">$0</strong></span>
+          <span>Limit: <strong id="totalBudget">$2,000</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="main-col">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Submit Purchase Order Request</h2>
+            <p class="panel-sub">Test a normal order or trigger a policy violation to watch code-enforced guardrails block it.</p>
+          </div>
+          <span class="policy-pill">Max PO: $2,000</span>
+        </div>
+
+        <form id="poForm" class="po-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>Supplier Name</span>
+              <input id="vendorInput" type="text" value="VendorQuote" required />
+            </label>
+            <label class="field">
+              <span>Item Description</span>
+              <input id="itemInput" type="text" value="ProSilence Wireless Headset" required />
+            </label>
+            <label class="field">
+              <span>Quantity</span>
+              <input id="qtyInput" type="number" min="1" value="5" required />
+            </label>
+            <label class="field">
+              <span>Total Quote Amount (USD)</span>
+              <input id="amountInput" type="number" min="1" step="0.01" value="484" required />
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" class="btn">Review &amp; Submit PO</button>
+            <button type="button" class="btn btn-secondary" onclick="simulateOverBudget()">Test Over-Budget ($2,500)</button>
+            <button type="button" class="btn btn-secondary" onclick="simulateBadVendor()">Test Unapproved Vendor</button>
+          </div>
+        </form>
+
+        <div id="guardrailBanner" class="banner hidden"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header compact">
+          <div>
+            <h2>Purchase Orders</h2>
+            <p class="panel-sub">Only orders that pass policy checks and human approval appear as Approved.</p>
+          </div>
+          <span id="poCount" class="badge">0</span>
+        </div>
+        <div id="poList" class="po-list">
+          <div class="empty-state">
+            <span class="empty-icon">📋</span>
+            <p>No purchase orders issued yet.<br/>Submit a request above or let the agent pull a quote from <strong>VendorQuote</strong>.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-header compact">
+          <h2>Active Policy Rules</h2>
+          <span class="mini-label">Enforced in JS</span>
+        </div>
+        <ul class="rules-list">
+          <li><strong>Hard Budget Cap:</strong> <span>$2,000 limit</span></li>
+          <li><strong>Approved Vendors:</strong> <span>VendorQuote</span></li>
+          <li><strong>Approval Gate:</strong> <span>Human confirm</span></li>
+          <li><strong>Partner Bridge:</strong> <span>Port 8081</span></li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header compact">
+          <h2>Guardrail &amp; Activity Log</h2>
+          <span class="mini-label">Live</span>
+        </div>
+        <ul id="activityLog" class="log-list"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <span class="eyebrow">Human Approval Required</span>
+      <h3 id="modalTitle">Confirm Purchase Order</h3>
+      <p class="modal-desc">This action passes all automated policy checks. Please review and confirm before committing department funds.</p>
+      <div id="modalDetails" class="modal-details"></div>
+      <div class="modal-actions">
+        <button id="cancelPoBtn" type="button" class="btn btn-secondary">Reject</button>
+        <button id="confirmPoBtn" type="button" class="btn">Confirm Purchase Order</button>
+      </div>
+    </div>
+  </div>
+<section class="assistant-section" style="max-width:1240px;margin:0 auto 48px;padding:0 28px;">
+  <div class="panel">
+    <div class="panel-header compact">
+      <div>
+        <h2>AI Agent Assistant</h2>
+        <p id="assistant-status" class="panel-sub">Loading browser agent runtime...</p>
+      </div>
+    </div>
+    <div id="agent-app"></div>
+  </div>
+</section>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

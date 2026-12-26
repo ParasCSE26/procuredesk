@@ -1,0 +1,81 @@
+{
+  "brand": "ProcureDesk Assistant",
+  "networks": [
+    {
+      "name": "procuredesk",
+      "front_man": "procuredesk_assistant",
+      "hocon": "./procuredesk.network.json",
+      "description": "Source quotes from approved supplier VendorQuote and submit Purchase Orders protected by hard budget and vendor guardrails.",
+      "tags": [
+        "agentified-website",
+        "b2b-procurement",
+        "ai-safety"
+      ],
+      "sample_queries": [
+        "Check our remaining budget and approved vendors.",
+        "Get a quote from VendorQuote for 5 wireless headsets and check if it fits our policy.",
+        "Try to order 5 ultrawide monitors for $2,500 from VendorQuote.",
+        "Submit a PO for 2 monitors ($300) from SketchyDeals."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://parascse26.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the approved partner site VendorQuote after visitor consent, plus local guardrail actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "procuredesk",
+    "front_man": "procuredesk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "procuredesk",
+        "front_man": "procuredesk_assistant",
+        "aliases": [
+          "procuredesk",
+          "procuredesk_assistant"
+        ],
+        "url": "procuredesk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_procurement_state",
+      "check_policy",
+      "request_purchase_order"
+    ]
+  }
+}
